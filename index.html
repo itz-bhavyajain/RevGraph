@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RevGraph — B2B Solution-Selling & Wallet-Share Engine | Creative Newtech Limited</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #F8FAFC; color: #0F172A; }
+    .tab-active { background: #0F172A; color: #FFFFFF; }
+    .tab-inactive { background: #FFFFFF; color: #334155; border: 1px solid #E2E8F0; }
+    .tab-inactive:hover { background: #F1F5F9; }
+    .card-shadow { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .toast-enter { animation: slideIn 0.25s ease-out forwards; }
+    @keyframes slideIn { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    input[type="range"] { accent-color: #D97706; }
+    /* Modal overlay */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 60; display: flex; align-items: center; justify-content: center; }
+    .modal-content { background: #FFFFFF; border-radius: 1rem; max-width: 640px; width: 95%; max-height: 85vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0,0,0,0.25); }
+    /* SVG Graph */
+    .svg-graph-node { cursor: pointer; transition: filter 0.2s; }
+    .svg-graph-node:hover { filter: brightness(1.2) drop-shadow(0 0 8px rgba(251,191,36,0.6)); }
+    /* Collapsible */
+    .collapsible-body { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+    .collapsible-body.open { max-height: 600px; }
+    /* Audit log */
+    .audit-entry { animation: slideIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-base shadow">RG</div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">RevGraph</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">CNL × IIT Bombay PS 1</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Synthetic CNL Dataset</span>
+          </div>
+          <p class="text-xs text-slate-400">Beyond Distribution · Account-Product Knowledge Graph & Solution-Selling Engine</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="main-nav" class="flex items-center gap-1.5 flex-wrap">
+        <button data-tab="salesperson" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 tab-active">
+          <i data-lucide="briefcase" class="w-4 h-4"></i><span>Salesperson View</span>
+        </button>
+        <button data-tab="saleshead" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 tab-inactive">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Sales Head View</span>
+          <span id="nav-alert-badge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-rose-600 text-white">0</span>
+        </button>
+        <button data-tab="engine" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 tab-inactive">
+          <i data-lucide="git-branch" class="w-4 h-4"></i><span>Graph & AI Engine</span>
+        </button>
+        <button data-tab="pilot" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 tab-inactive">
+          <i data-lucide="target" class="w-4 h-4"></i><span>6-Month Pilot & ROI</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- VIEW 1: SALESPERSON VIEW -->
+    <section id="view-salesperson" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 card-shadow">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Prioritized Cross-Sell & Integrated Solution Queue</h2>
+          <p class="text-xs text-slate-500">Every opportunity explains <strong>why this account</strong> and <strong>why now</strong> across Creative Newtech's siloed divisions — zero manual spreadsheet hunting.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="sp-search" type="text" placeholder="Search account or bundle..." class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 w-44" />
+          <select id="sp-division" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ALL">All Divisions</option>
+            <option value="Surveillance (STQC)">Surveillance (STQC)</option>
+            <option value="Honeywell Branded">Honeywell Branded</option>
+            <option value="Enterprise IT &amp; Systems">Enterprise IT & Systems</option>
+            <option value="Annuity &amp; AMC">Annuity & AMC</option>
+          </select>
+          <select id="sp-stage" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="ALL">All Stages</option>
+            <option value="Detected">Detected</option>
+            <option value="Claimed">Claimed</option>
+            <option value="Pitched">Pitched</option>
+            <option value="Proposal">Proposal</option>
+            <option value="Closed-Won">Closed-Won</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left Queue List -->
+        <div class="lg:col-span-5 space-y-2.5" id="sp-opp-list"></div>
+
+        <!-- Right Account 360 + Explainable AI Detail Pane -->
+        <div class="lg:col-span-7" id="sp-detail-pane"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SALES HEAD VIEW -->
+    <section id="view-saleshead" class="hidden space-y-5">
+      <!-- Live KPI Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="sh-kpi-strip"></div>
+
+      <!-- Charts + Governance Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Revenue Mix Shift: Single-SKU vs. Integrated Solutions & Annuity</h3>
+              <p class="text-xs text-slate-500">Live pipeline updates as reps move deals to Proposal & Closed-Won (₹ Lakhs, synthetic baseline)</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Live State</span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="revenueMixChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 card-shadow flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 mb-1">Scaling Without Adding Sales Headcount</h3>
+            <p class="text-xs text-slate-500 mb-4">How RevGraph multiplies rep capacity across CNL's growing SKU catalog:</p>
+            <div class="space-y-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+                <i data-lucide="zap" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <div><strong class="text-slate-900">Zero Cross-Division Blindness:</strong> Auto-links ERP invoices across Surveillance, Honeywell & IT divisions into one Account 360.</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+                <i data-lucide="users" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+                <div><strong class="text-slate-900">Default 70/30 Co-Sell Rule:</strong> Prevents turf wars with pre-outreach split approval; Sales Head can override (e.g., 60/40) by deal type.</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+                <i data-lucide="clock" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                <div><strong class="text-slate-900">0h → 48h Warn → 168h Escalate:</strong> Untouched leads trigger a 48h warning and 7-day (168h) auto-escalation to Sales Head for reassignment.</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Headcount Added for Pilot:</span>
+            <span class="font-bold text-emerald-700">0 New Sales Reps (CRM-Native)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overlap Resolution + SLA Escalation Queues -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div id="sh-overlap-card" class="bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="git-merge" class="w-4 h-4 text-amber-600"></i> Cross-Division Co-Sell Alignment
+            </h3>
+            <span id="overlap-count-pill" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 pending · 0 resolved</span>
+          </div>
+          <div id="sh-overlap-list" class="space-y-3"></div>
+        </div>
+
+        <div id="sh-sla-card" class="bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i> SLA Watchlist (&gt;48h Untouched)
+            </h3>
+            <span id="sla-count-pill" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">0 Escalated · 0 Warning</span>
+          </div>
+          <div id="sh-sla-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Finance Credit-Limit Review Gate (≥85% Utilized) -->
+      <div id="sh-credit-card" class="bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i> Finance Credit-Limit Review Gate (&ge;85% Utilized)
+          </h3>
+          <span id="credit-count-pill" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 Flagged</span>
+        </div>
+        <div id="sh-credit-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- UPGRADE 2: Live Governance & Revenue Audit Log -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="scroll-text" class="w-4 h-4 text-indigo-600"></i> Live Activity & Audit Log
+          </h3>
+          <div class="flex items-center gap-2">
+            <span id="audit-count-pill" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">0 Events</span>
+            <button id="btn-clear-audit" class="text-xs text-slate-500 hover:text-slate-700 font-medium">Clear</button>
+          </div>
+        </div>
+        <div id="sh-audit-log" class="space-y-1.5 max-h-64 overflow-y-auto">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">No actions logged yet. Perform actions across the app to see full signal-to-closed-revenue traceability.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: KNOWLEDGE GRAPH & AI ENGINE -->
+    <section id="view-engine" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Interactive Account-Product Knowledge Graph -->
+        <div id="graph-card" class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Account–Product–Solution Knowledge Graph</h3>
+              <p class="text-xs text-slate-500">Click any node to inspect details. Green = Owned SKU, Amber = AI-Detected Solution Gap</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="graph-account-select" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+              <button id="btn-download-schema" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Schema (JSON)
+              </button>
+            </div>
+          </div>
+          <!-- SVG Node-Link Graph -->
+          <div id="graph-svg-container" class="rounded-xl bg-slate-950 p-4 overflow-hidden" style="min-height: 320px;"></div>
+          <!-- Tooltip/Detail Bar -->
+          <div id="graph-tooltip-bar" class="mt-3 hidden p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+        </div>
+
+        <!-- Live Signal Injection Simulator -->
+        <div id="sim-card" class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 card-shadow space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="radio" class="w-4 h-4 text-indigo-600"></i> Live Business Signal Simulator
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Inject a real-time signal to watch RevGraph score, explain, and route a new integrated-solution opportunity live.</p>
+            </div>
+            <div id="sim-score-pill" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Score: 79</div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Target B2B Account</label>
+              <select id="sim-account" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Incoming Business / ERP Signal</label>
+              <select id="sim-signal" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
+                <option value="stqc">Won STQC-Mandated Govt/Campus CCTV Tender (Post Apr-2026 Rule)</option>
+                <option value="honeywell">Ordered 250+ Honeywell Essential SKUs (Zero Cabling/Audio Attach)</option>
+                <option value="amc">12-Month Hardware Warranty Expiring in 45 Days (Annuity Trigger)</option>
+                <option value="workstation">Ordered CyberPowerPC Systems (Missing Display/UPS/Networking Bundle)</option>
+              </select>
+            </div>
+            <button id="btn-inject-signal" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Inject Signal &amp; Route to Salesperson
+            </button>
+            <button id="btn-view-routed-lead" class="hidden w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
+              View Routed Lead in Salesperson Queue &rarr;
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-xs font-bold text-slate-800">Transparent Scoring Formula (Explainable AI)</div>
+            <code class="block text-[11px] bg-white p-2 rounded-lg border border-slate-200 text-indigo-700 font-semibold">
+              Score = 0.35·GraphGap + 0.30·CoPurchaseLift + 0.20·BizSignal + 0.15·Recency
+            </code>
+            <p class="text-[11px] text-slate-500">Why Hybrid Graph + Co-Occurrence beats black-box deep learning: works cleanly on sparse B2B SKUs, runs on CPU with no GPU needed, and gives reps plain-English reasons they trust.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPGRADE 4: Model Assumptions & Data Cleaning Rules (Collapsible) -->
+      <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
+        <button id="btn-toggle-assumptions" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 transition">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-600"></i>
+            <span class="text-sm font-bold text-slate-900">Model Assumptions & Data Cleaning Rules</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Transparency</span>
+          </div>
+          <i data-lucide="chevron-down" id="assumptions-chevron" class="w-4 h-4 text-slate-400 transition-transform"></i>
+        </button>
+        <div id="assumptions-body" class="collapsible-body px-4 pb-0">
+          <div class="pb-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="font-bold text-indigo-900 mb-1 flex items-center gap-1.5"><i data-lucide="fingerprint" class="w-3.5 h-3.5 text-indigo-600"></i> GSTIN + 10-Char PAN Roll-Up</div>
+              <p class="text-indigo-800">Multi-state GSTINs embed the 10-character PAN (<code class="font-mono">gstin.slice(2, 12)</code>), rolling regional branches up to one parent entity across CNL's ERP divisions, with fuzzy matching + human review for low-confidence merges.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="font-bold text-amber-900 mb-1 flex items-center gap-1.5"><i data-lucide="flask-conical" class="w-3.5 h-3.5 text-amber-600"></i> Synthetic Dataset Disclaimer</div>
+              <p class="text-amber-800">All B2B accounts, purchase histories, opportunity values, and scoring factors in this prototype are <strong>synthetic and illustrative</strong> per PS 1 rules. They mirror plausible CNL distribution patterns but do not represent real customer data.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="font-bold text-emerald-900 mb-1 flex items-center gap-1.5"><i data-lucide="filter" class="w-3.5 h-3.5 text-emerald-600"></i> Credit-Health Gate (&ge;85% Flagged)</div>
+              <p class="text-emerald-800">Accounts below 85% credit utilization route directly to reps; accounts &ge;85% or overdue are paused from rep outreach and routed to the <strong>Finance Credit-Limit Review Gate</strong> as a separate expansion opportunity.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unified Data Model & Synthetic Holdout Accuracy -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">1. Unified Account 360 Data Schema (Cross-Division ETL)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 mb-1">ERP Purchases (Unified)</div>
+              <p class="text-slate-600">GSTIN-matched master Account ID unifying invoices across Surveillance, Honeywell, IT &amp; Wozoyo divisions.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 mb-1">Product-Solution Graph</div>
+              <p class="text-slate-600">Curated bill-of-materials graph linking cameras, NVR/CyberPowerPC, Honeywell cabling, &amp; 3-yr VMS/AMC annuity.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 mb-1">External &amp; Business Signals</div>
+              <p class="text-slate-600">STQC compliance tenders, warranty-expiry dates, warehouse expansion, and quarterly order velocity spikes.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-slate-900 mb-1">CRM &amp; Rep Interactions</div>
+              <p class="text-slate-600">Call logs, quote rejections, price-sensitivity tags, and credit-limit utilization to filter low-intent noise.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">2. Accuracy Measurement &amp; Holdout Backtest Design</h3>
+          <p class="text-xs text-slate-500 mb-3">Temporal backtest protocol (train on Months 1–18 ERP history, predict Months 19–24 actual purchases):</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-3 font-semibold">Evaluation Metric</th>
+                  <th class="py-2 pr-3 font-semibold">Pilot Target</th>
+                  <th class="py-2 font-semibold">Why It Matters to CNL</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr><td class="py-2 pr-3 font-semibold">Precision@3</td><td class="py-2 pr-3 font-bold text-emerald-700">&ge; 35%</td><td class="py-2">Top 3 alerts per rep must be relevant so reps don't ignore CRM.</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">Solution Attach Lift</td><td class="py-2 pr-3 font-bold text-indigo-700">+12–18%</td><td class="py-2">Measures shift from single-SKU orders to multi-division bundles.</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">Rep Action Rate (48h)</td><td class="py-2 pr-3 font-bold text-amber-700">&ge; 70%</td><td class="py-2">Proves workflow adoption without hiring new sales headcount.</td></tr>
+                <tr><td class="py-2 pr-3 font-semibold">False-Positive Rate</td><td class="py-2 pr-3 font-bold text-slate-900">&lt; 25%</td><td class="py-2">Maintains trust via GSTIN deduplication &amp; credit-block filters.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: 6-MONTH PILOT & ROI -->
+    <section id="view-pilot" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Interactive Pilot ROI Calculator -->
+        <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 card-shadow space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">6-Month Pilot Simulator &amp; Scale/Stop Gate</h3>
+              <p class="text-xs text-slate-500">Adjust pilot assumptions to test incremental wallet share, recurring annuity ARR, and decision gate (Illustrative Model).</p>
+            </div>
+            <span id="pilot-gate-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">GO — SCALE</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Pilot B2B Accounts (Treatment)</span><span id="val-accounts" class="text-amber-700">250</span></div>
+              <input id="sl-accounts" type="range" min="100" max="500" step="25" value="250" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Incremental Solution Attach Lift</span><span id="val-lift" class="text-amber-700">14%</span></div>
+              <input id="sl-lift" type="range" min="4" max="25" step="1" value="14" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Avg. Integrated Bundle Value</span><span id="val-bundle" class="text-amber-700">₹18L</span></div>
+              <input id="sl-bundle" type="range" min="6" max="40" step="2" value="18" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Recurring Annuity (AMC/VMS) Share</span><span id="val-annuity" class="text-amber-700">22%</span></div>
+              <input id="sl-annuity" type="range" min="5" max="40" step="1" value="22" class="w-full" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="p-3.5 rounded-xl bg-slate-900 text-white">
+              <div class="text-[11px] text-slate-400">6-Mo Incremental Deals</div>
+              <div id="out-deals" class="text-2xl font-extrabold text-amber-400 mt-0.5">35</div>
+              <div class="text-[11px] text-slate-400">Net new solution bundles</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-[11px] text-indigo-700 font-semibold">6-Mo Incremental Revenue</div>
+              <div id="out-rev" class="text-2xl font-extrabold text-indigo-900 mt-0.5">₹6.30 Cr</div>
+              <div class="text-[11px] text-indigo-600">Wallet-share uplift (illustrative)</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[11px] text-emerald-700 font-semibold">New Recurring Annuity ARR</div>
+              <div id="out-arr" class="text-2xl font-extrabold text-emerald-900 mt-0.5">₹1.39 Cr/yr</div>
+              <div class="text-[11px] text-emerald-600">AMC + VMS sticky revenue</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attribution & Scale/Stop Gates -->
+        <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 card-shadow space-y-4">
+          <h3 class="text-sm font-bold text-slate-900">Attribution &amp; Decision Gates (6-Month Pilot)</h3>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+            <div class="font-bold text-slate-900">Randomized A/B Attribution (No Credit Inflation)</div>
+            <p class="text-slate-600">Split 500 matched B2B accounts stratified by region &amp; historical revenue: <strong>250 Treatment (RevGraph live)</strong> vs. <strong>250 Control (business-as-usual)</strong>. Revenue is attributed ONLY when an opportunity was flagged before quote creation.</p>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+              <span class="font-bold text-emerald-900">SCALE (Pan-India Rollout)</span>
+              <span class="text-emerald-800">&ge;10% attach lift, &ge;₹1 Cr ARR, &ge;65% rep adoption</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between">
+              <span class="font-bold text-amber-900">ITERATE (Tune Thresholds)</span>
+              <span class="text-amber-800">5–9% attach lift OR high overlap friction</span>
+            </div>
+            <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-between">
+              <span class="font-bold text-rose-900">STOP / PIVOT</span>
+              <span class="text-rose-800">&lt;5% lift over control OR &lt;40% rep action at M3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operational Risks & Mitigations -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 card-shadow">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Key Pilot Risks &amp; Built-In Mitigations</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-rose-700 mb-1">1. Sales Commission Turf Wars</div>
+            <p class="text-slate-600">Fixed via automated <strong>70/30 Co-Sell Credit Split</strong> approved by Sales Head before outreach.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-amber-700 mb-1">2. Dirty Cross-Division ERP Data</div>
+            <p class="text-slate-600">Unified on <strong>GSTIN + Legal Entity ID</strong> with fuzzy branch roll-up before graph ingestion.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-indigo-700 mb-1">3. Rep Alert Fatigue</div>
+            <p class="text-slate-600">Hard cap of <strong>max 5 high-confidence leads/week/rep</strong> with plain-English "Why Now" cards.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-emerald-700 mb-1">4. Regulatory &amp; DPDP Fit</div>
+            <p class="text-slate-600">Uses B2B corporate ERP &amp; public tender signals only; role-based access control &amp; audit trails.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pitch Modal (UPGRADE 1) -->
+  <div id="pitch-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="bg-slate-900 text-white p-5 rounded-t-2xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">Auto-Generated B2B Solution Pitch</div>
+            <h3 id="pitch-modal-title" class="text-lg font-bold mt-1"></h3>
+          </div>
+          <button id="btn-close-pitch" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="pitch-format-tabs" class="flex flex-wrap items-center gap-2">
+          <button data-pitch-fmt="email" class="pitch-fmt-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white">Formal Email</button>
+          <button data-pitch-fmt="whatsapp" class="pitch-fmt-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200">Short WhatsApp</button>
+          <button data-pitch-fmt="roi" class="pitch-fmt-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-700 hover:bg-slate-200">Executive ROI</button>
+        </div>
+        <div id="pitch-body" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs leading-relaxed text-slate-800 font-mono whitespace-pre-wrap"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-pitch" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Pitch
+          </button>
+          <button id="btn-mark-pitched" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Mark as Pitched
+          </button>
+          <span id="pitch-copy-feedback" class="text-xs text-emerald-600 font-semibold hidden">Copied!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+  <script>
+    // --- SYNTHETIC CNL B2B DATASET (Grounded in CNL's real divisions & brands) ---
+    const state = {
+      activeTab: 'salesperson',
+      selectedOppId: 'OPP-101',
+      graphAccountId: 'ACC-01',
+      filters: { search: '', division: 'ALL', stage: 'ALL' },
+      pilot: { accounts: 250, lift: 14, bundle: 18, annuity: 22 },
+      auditLog: [],
+      accounts: [
+        {
+          id: 'ACC-01', name: 'Apex SecureTech Systems', tier: 'System Integrator', city: 'Mumbai', gstin: '27AABCA4821K1Z5',
+          branchGstins: ['27AABCA4821K1Z5 (Mumbai)', '29AABCA4821K1Z1 (Bengaluru)'], creditUtilization: 42,
+          annualSpendLakhs: 145, ownedDivisions: ['Surveillance (STQC)'],
+          ownedSkus: ['Sparsh STQC IP Cameras (180 units)', 'Matrix NVR Base'],
+          missingBundle: ['Honeywell Cat6A Cabling & PoE', 'CyberPowerPC VMS Workstation', '3-Yr Managed VMS + AMC'],
+          signals: ['Won Navi Mumbai Campus STQC Tender (post Apr-2026 mandate)', 'Zero cabling/power orders with CNL despite 3x camera spike'],
+          lastContact: '4 days ago · Security Division rep logged camera quote'
+        },
+        {
+          id: 'ACC-02', name: 'Shree Balaji Infotech Distributors', tier: 'Sub-Distributor', city: 'Bengaluru', gstin: '29AADCS9102M1Z2',
+          branchGstins: ['29AADCS9102M1Z2 (Bengaluru)'], creditUtilization: 58,
+          annualSpendLakhs: 210, ownedDivisions: ['Honeywell Branded'],
+          ownedSkus: ['Honeywell Air Purifiers', 'Honeywell Audio & Adapters'],
+          missingBundle: ['Wozoyo Accessories Starter Pack', 'Honeywell Structured Cabling', 'Annual Partner Rebate + Auto-Replenish'],
+          signals: ['Opened 2 new Karnataka retail hubs', 'High repeat velocity on Honeywell essentials (38% YoY)'],
+          lastContact: '2 days ago · Honeywell rep confirmed Q3 restock'
+        },
+        {
+          id: 'ACC-03', name: 'Deccan Enterprise Solutions', tier: 'Enterprise Account', city: 'Hyderabad', gstin: '36AAECD7734B1Z8',
+          branchGstins: ['36AAECD7734B1Z8 (Hyderabad)', '27AAECD7734B1Z2 (Pune)'], creditUtilization: 64,
+          annualSpendLakhs: 180, ownedDivisions: ['Enterprise IT & Systems', 'Honeywell Branded'],
+          ownedSkus: ['CyberPowerPC Workstations (45 units)', 'Honeywell Conference Audio'],
+          missingBundle: ['Infinova / Matrix STQC Campus Security Suite', '3-Yr Enterprise Hardware + Security AMC'],
+          signals: ['Expanding 2nd R&D floor (120 seats)', 'Warranty expiring on 2024 batch in 50 days'],
+          lastContact: '6 days ago · IT rep sent workstation renewal quote'
+        },
+        {
+          id: 'ACC-04', name: 'MetroGrid Vision & Automation', tier: 'System Integrator', city: 'Pune', gstin: '27AAECM6512R1Z1',
+          branchGstins: ['27AAECM6512R1Z1 (Pune)'], creditUtilization: 72,
+          annualSpendLakhs: 95, ownedDivisions: ['Surveillance (STQC)'],
+          ownedSkus: ['Honeywell STQC Bullet & Dome Cameras'],
+          missingBundle: ['Matrix Access Control Integration', 'CyberPowerPC Command Center Server', 'Annual SLA & Firmware Support'],
+          signals: ['Shortlisted for Pune Industrial Park Safe-Zone tender', 'Competitor Hikvision/Dahua models non-STQC compliant'],
+          lastContact: '9 days ago · No follow-up logged since tender notice'
+        },
+        {
+          id: 'ACC-05', name: 'NorthStar Commercial Resellers', tier: 'Reseller', city: 'Delhi NCR', gstin: '07AABCN3398P1Z4',
+          branchGstins: ['07AABCN3398P1Z4 (Delhi NCR)'], creditUtilization: 42,
+          annualSpendLakhs: 120, ownedDivisions: ['Honeywell Branded'],
+          ownedSkus: ['Honeywell Surge Protectors & Chargers'],
+          missingBundle: ['Honeywell Commercial Air Purifiers (AQI Season)', 'Wozoyo Office Peripherals Bundle', 'Quarterly Auto-Replenishment Contract'],
+          signals: ['NCR winter AQI corporate bulk inquiries up 3x', 'Credit utilization healthy (42%)'],
+          lastContact: '3 days ago · Reseller asked for catalog PDF'
+        },
+        {
+          id: 'ACC-06', name: 'Crestline Infra Integrators', tier: 'System Integrator', city: 'Chennai', gstin: '33AAACC8821L1Z9',
+          branchGstins: ['33AAACC8821L1Z9 (Chennai)', '29AAACC8821L1Z4 (Bengaluru)'], creditUtilization: 91,
+          annualSpendLakhs: 165, ownedDivisions: ['Surveillance (STQC)'],
+          ownedSkus: ['Sparsh STQC Dome Cameras'],
+          missingBundle: ['Honeywell PoE Cabling + CyberPowerPC VMS', '3-Yr Managed AMC'],
+          signals: ['High-growth Metro Rail sub-contract (₹29L bundle gap)', 'Credit utilization at 91% — outreach paused for Finance limit review'],
+          lastContact: '5 days ago · Flagged to Finance for credit-limit enhancement'
+        }
+      ],
+      opportunities: [
+        {
+          id: 'OPP-101', accountId: 'ACC-01',
+          title: 'Turnkey STQC Campus Security + VMS Annuity Bundle',
+          type: 'Integrated Solution',
+          divisions: ['Surveillance (STQC)', 'Honeywell Branded', 'Annuity & AMC'],
+          owner: 'Rohan Mehta (Security)', coSellOwner: 'Priya Nair (Honeywell)',
+          overlapStatus: 'Conflict', slaHours: 18, stage: 'Detected',
+          dealValueLakhs: 34, annuityLakhs: 7.5, confidence: 92,
+          factors: { graphGap: 95, coPurchaseLift: 90, signalWeight: 94, recency: 86 },
+          whyText: 'Bought 180 Sparsh STQC cameras for Navi Mumbai Campus, but 0% cabling/VMS attach. Similar SIs attach Honeywell PoE + 3-yr VMS AMC 74% of the time.'
+        },
+        {
+          id: 'OPP-102', accountId: 'ACC-04',
+          title: 'Industrial Park Safe-Zone Complete Command Stack',
+          type: 'Integrated Solution',
+          divisions: ['Surveillance (STQC)', 'Enterprise IT & Systems', 'Annuity & AMC'],
+          owner: 'Vikram Joshi (Security)', coSellOwner: 'Amit Verma (Enterprise IT)',
+          overlapStatus: 'Conflict', slaHours: 176, stage: 'Detected',
+          dealValueLakhs: 28, annuityLakhs: 6.2, confidence: 88,
+          factors: { graphGap: 91, coPurchaseLift: 85, signalWeight: 92, recency: 78 },
+          whyText: 'STQC Apr-2026 mandate knocked out non-certified rivals on Pune Industrial Park bid. Account only quoted cameras; missing command server & annual SLA.'
+        },
+        {
+          id: 'OPP-103', accountId: 'ACC-03',
+          title: 'R&D Floor Expansion: Security + 3-Yr Enterprise AMC',
+          type: 'Integrated Solution',
+          divisions: ['Enterprise IT & Systems', 'Surveillance (STQC)', 'Annuity & AMC'],
+          owner: 'Amit Verma (Enterprise IT)', coSellOwner: 'Rohan Mehta (Security)',
+          overlapStatus: 'Resolved', slaHours: 64, stage: 'Claimed',
+          dealValueLakhs: 42, annuityLakhs: 9.2, confidence: 86,
+          factors: { graphGap: 84, coPurchaseLift: 88, signalWeight: 89, recency: 82 },
+          whyText: 'Adding 120-seat R&D floor + warranty expiring in 50 days. High-margin cross-division bundle converting one-time workstation buyer into 3-yr annuity account.'
+        },
+        {
+          id: 'OPP-104', accountId: 'ACC-02',
+          title: 'Multi-Brand Retail Expansion Pack (Honeywell + Wozoyo)',
+          type: 'Cross-Sell + Annuity',
+          divisions: ['Honeywell Branded', 'Annuity & AMC'],
+          owner: 'Priya Nair (Honeywell)', coSellOwner: null,
+          overlapStatus: 'None', slaHours: 14, stage: 'Pitched',
+          dealValueLakhs: 22, annuityLakhs: 4.8, confidence: 84,
+          factors: { graphGap: 82, coPurchaseLift: 86, signalWeight: 85, recency: 88 },
+          whyText: '38% YoY growth in Honeywell essentials + 2 new Karnataka hubs. High-margin (35–50% GM) branded expansion into Wozoyo & structured cabling.'
+        },
+        {
+          id: 'OPP-105', accountId: 'ACC-05',
+          title: 'Corporate AQI Air Purifier + Wozoyo Office Bundle',
+          type: 'Cross-Sell + Annuity',
+          divisions: ['Honeywell Branded', 'Annuity & AMC'],
+          owner: 'Neha Kapoor (Channel)', coSellOwner: null,
+          overlapStatus: 'None', slaHours: 58, stage: 'Detected',
+          dealValueLakhs: 16, annuityLakhs: 3.5, confidence: 79,
+          factors: { graphGap: 78, coPurchaseLift: 81, signalWeight: 82, recency: 75 },
+          whyText: 'Active Delhi NCR reseller with strong credit limit; seasonal corporate AQI demand pairs Honeywell purifiers with annual filter-replacement annuity.'
+        }
+      ]
+    };
+
+    let mixChart = null;
+
+    function computeScore(f) {
+      return Math.round(0.35 * f.graphGap + 0.30 * f.coPurchaseLift + 0.20 * f.signalWeight + 0.15 * f.recency);
+    }
+    state.opportunities.forEach(o => { o.confidence = computeScore(o.factors); });
+
+    // --- UPGRADE 2: Audit Log ---
+    function addAuditEntry(action, detail, actor) {
+      const ts = new Date();
+      const time = ts.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const date = ts.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+      state.auditLog.unshift({ time: `${date} ${time}`, action, detail, actor: actor || 'System' });
+      renderAuditLog();
+    }
+
+    function renderAuditLog() {
+      const el = document.getElementById('sh-audit-log');
+      const pill = document.getElementById('audit-count-pill');
+      if (!el || !pill) return;
+      pill.textContent = `${state.auditLog.length} Event${state.auditLog.length === 1 ? '' : 's'}`;
+      if (state.auditLog.length === 0) {
+        el.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">No actions logged yet. Perform actions across the app to see full signal-to-closed-revenue traceability.</div>';
+        return;
+      }
+      const colorMap = {
+        'Claim Lead': 'text-indigo-700 bg-indigo-50 border-indigo-200',
+        'Move Stage': 'text-emerald-700 bg-emerald-50 border-emerald-200',
+        'Approve 70/30 Co-Sell Split': 'text-amber-700 bg-amber-50 border-amber-200',
+        'Reassign SLA': 'text-rose-700 bg-rose-50 border-rose-200',
+        'Inject Live Signal': 'text-indigo-700 bg-indigo-50 border-indigo-200',
+        'Generate Pitch': 'text-sky-700 bg-sky-50 border-sky-200',
+        'Mark as Pitched': 'text-emerald-700 bg-emerald-50 border-emerald-200',
+        'Download Schema': 'text-slate-700 bg-slate-50 border-slate-200'
+      };
+      el.innerHTML = state.auditLog.slice(0, 50).map(e => {
+        const c = colorMap[e.action] || 'text-slate-700 bg-slate-50 border-slate-200';
+        return `<div class="audit-entry p-2.5 rounded-lg border ${c} flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-bold whitespace-nowrap">${e.action}</span>
+            <span class="text-slate-600">${e.detail}</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-slate-500 shrink-0">
+            <span>${e.actor}</span>
+            <span class="font-mono">${e.time}</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function showToast(msg, tone = 'slate') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        emerald: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        amber: 'bg-amber-900 text-amber-50 border-amber-700',
+        slate: 'bg-slate-900 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-lg flex items-center gap-2 ${colors[tone] || colors.slate}`;
+      el.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function getAccount(id) {
+      return state.accounts.find(a => a.id === id) || state.accounts[0];
+    }
+
+    function stageBadge(stage) {
+      const map = {
+        'Detected': 'bg-amber-100 text-amber-800',
+        'Claimed': 'bg-indigo-100 text-indigo-800',
+        'Pitched': 'bg-sky-100 text-sky-800',
+        'Proposal': 'bg-purple-100 text-purple-800',
+        'Closed-Won': 'bg-emerald-100 text-emerald-800'
+      };
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${map[stage] || 'bg-slate-100 text-slate-700'}">${stage}</span>`;
+    }
+
+    function updateAlertBadge() {
+      const conflicts = state.opportunities.filter(o => o.overlapStatus === 'Conflict').length;
+      const escalations = state.opportunities.filter(o => o.slaHours >= 48 && o.stage !== 'Closed-Won').length;
+      const badge = document.getElementById('nav-alert-badge');
+      const total = conflicts + escalations;
+      badge.textContent = total;
+      badge.className = total > 0
+        ? 'ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-rose-600 text-white'
+        : 'ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-emerald-600 text-white';
+    }
+
+    // --- UPGRADE 1: Generate Pitch (3 Formats) ---
+    let activePitchOppId = null;
+    let activePitchFormat = 'email';
+
+    function generatePitchText(opp, acc, format = 'email') {
+      const bundleItems = acc.missingBundle.join('\n   • ');
+      const ownedItems = acc.ownedSkus.join(', ');
+      const repName = opp.owner.split(' (')[0];
+
+      if (format === 'whatsapp') {
+        return `Hi ${acc.name} team 👋 (${repName} from Creative Newtech here).\nSince you already run *${ownedItems}* with us, we put together a fast *${opp.title}* (${acc.missingBundle.join(' + ')}).\nTotal turnkey bundle is *₹${opp.dealValueLakhs}L* + *₹${opp.annuityLakhs}L/yr* back-to-back OEM AMC/VMS — zero compatibility gaps.\n${acc.signals[0] ? `Timing note: ${acc.signals[0]}.` : 'Ready for immediate dispatch from CNL.'}\nShall I send the 1-page BOM quote & delivery schedule on WhatsApp?`;
+      }
+
+      if (format === 'roi') {
+        return `EXECUTIVE ROI BRIEF — ${acc.name.toUpperCase()}\nPrepared for: CFO / IT & Procurement Director\n\n• Turnkey Consolidation: Unifies ${acc.missingBundle.join(' + ')} with existing ${ownedItems} under one CNL master contract (PAN: ${acc.gstin.slice(2, 12)}).\n• Investment & Sticky Annuity: ₹${opp.dealValueLakhs}L one-time bundle + ₹${opp.annuityLakhs}L/yr back-to-back OEM AMC/VMS (predictable OpEx, 3-yr SLA coverage).\n• Faster Deployment: Pre-validated multi-division BOM eliminates multi-vendor integration delays and cuts procurement cycle time.\n• Trigger: ${opp.whyText}\n\nDecision Ask: Approve consolidated BOM review with ${repName} (Creative Newtech Limited).`;
+      }
+
+      return `Subject: Integrated Solution Proposal for ${acc.name} — ₹${opp.dealValueLakhs}L Bundle + ₹${opp.annuityLakhs}L/yr Recurring
+
+Hi Team,
+
+Based on ${acc.name}'s current portfolio with Creative Newtech Limited, we've identified a high-confidence (Opportunity Score: ${opp.confidence}/100) cross-division solution opportunity.
+
+CURRENT CNL HOLDINGS (via ${acc.ownedDivisions.join(' + ')}):
+   ✓ ${ownedItems}
+   Annual Spend: ₹${acc.annualSpendLakhs}L/yr
+
+RECOMMENDED INTEGRATED SOLUTION STACK:
+   • ${bundleItems}
+
+DEAL VALUE:
+   One-Time Bundle: ₹${opp.dealValueLakhs} Lakhs
+   Recurring AMC/VMS Annuity: ₹${opp.annuityLakhs} Lakhs/yr
+   Divisions Unified: ${opp.divisions.join(' + ')}
+
+WHY NOW:
+${opp.whyText}
+
+ACTIVE SIGNALS:
+   ${acc.signals.map(s => '→ ' + s).join('\n   ')}
+
+${acc.ownedDivisions.includes('Surveillance (STQC)') ? 'STQC/WARRANTY TRIGGER: From 1 Apr 2026, only MeitY Essential-Requirements-compliant cameras can be sold in India — ideal moment to bundle cabling, workstation & 3-yr VMS AMC.\n\n' : ''}This opportunity was scored by RevGraph's Explainable AI engine:
+   Graph Gap: ${opp.factors.graphGap}/100 | Co-Sell Lift: ${opp.factors.coPurchaseLift}/100 | Signal: ${opp.factors.signalWeight}/100 | Recency: ${opp.factors.recency}/100
+
+Next Steps: Schedule discovery call → Present BOM proposal → Lock 3-yr annuity terms
+
+Best regards,
+${repName} | Creative Newtech Limited
+---
+⚠️ Synthetic CNL Dataset / Illustrative Model (PS 1 Permitted)`;
+    }
+
+    function renderPitchModalBody() {
+      const opp = state.opportunities.find(o => o.id === activePitchOppId);
+      if (!opp) return;
+      const acc = getAccount(opp.accountId);
+      document.getElementById('pitch-body').textContent = generatePitchText(opp, acc, activePitchFormat);
+      document.querySelectorAll('.pitch-fmt-btn').forEach(btn => {
+        const isActive = btn.dataset.pitchFmt === activePitchFormat;
+        btn.className = `pitch-fmt-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${isActive ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+      });
+    }
+
+    function openPitchModal(oppId) {
+      const opp = state.opportunities.find(o => o.id === oppId);
+      if (!opp) return;
+      const acc = getAccount(opp.accountId);
+      activePitchOppId = oppId;
+      activePitchFormat = 'email';
+      document.getElementById('pitch-modal-title').textContent = `${acc.name} — ${opp.title}`;
+      renderPitchModalBody();
+      document.getElementById('pitch-modal').classList.remove('hidden');
+      document.getElementById('pitch-copy-feedback').classList.add('hidden');
+      addAuditEntry('Generate Pitch', `${acc.name} — ₹${opp.dealValueLakhs}L bundle`, opp.owner.split(' (')[0]);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('pitch-format-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('.pitch-fmt-btn');
+      if (!btn) return;
+      activePitchFormat = btn.dataset.pitchFmt;
+      document.getElementById('pitch-copy-feedback').classList.add('hidden');
+      renderPitchModalBody();
+    });
+
+    document.getElementById('btn-close-pitch').addEventListener('click', () => {
+      document.getElementById('pitch-modal').classList.add('hidden');
+    });
+    document.getElementById('pitch-modal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) document.getElementById('pitch-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-copy-pitch').addEventListener('click', () => {
+      const text = document.getElementById('pitch-body').textContent;
+      const fb = document.getElementById('pitch-copy-feedback');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          fb.textContent = 'Copied!';
+          fb.classList.remove('hidden');
+          showToast('Pitch copied to clipboard!', 'emerald');
+        }).catch(() => fallbackCopy(text, fb));
+      } else {
+        fallbackCopy(text, fb);
+      }
+    });
+
+    function fallbackCopy(text, fb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        fb.textContent = 'Copied!';
+        fb.classList.remove('hidden');
+        showToast('Pitch copied to clipboard!', 'emerald');
+      } catch (err) {
+        fb.textContent = 'Copy failed — please select & copy manually.';
+        fb.classList.remove('hidden');
+      }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('btn-mark-pitched').addEventListener('click', () => {
+      const titleEl = document.getElementById('pitch-modal-title');
+      const accName = titleEl.textContent.split(' — ')[0];
+      const opp = state.opportunities.find(o => getAccount(o.accountId).name === accName);
+      if (opp) {
+        opp.stage = 'Pitched';
+        opp.slaHours = 1;
+        addAuditEntry('Mark as Pitched', `${accName} → Pitched`, opp.owner.split(' (')[0]);
+        renderSalespersonView();
+        updateAlertBadge();
+        showToast(`${accName} marked as Pitched!`, 'emerald');
+      }
+      document.getElementById('pitch-modal').classList.add('hidden');
+    });
+
+    // --- RENDER SALESPERSON VIEW ---
+    function renderSalespersonView() {
+      const q = state.filters.search.toLowerCase();
+      const div = state.filters.division;
+      const stg = state.filters.stage;
+
+      const filtered = state.opportunities.filter(o => {
+        const acc = getAccount(o.accountId);
+        const matchText = !q || o.title.toLowerCase().includes(q) || acc.name.toLowerCase().includes(q);
+        const matchDiv = div === 'ALL' || o.divisions.includes(div);
+        const matchStg = stg === 'ALL' || o.stage === stg;
+        return matchText && matchDiv && matchStg;
+      });
+
+      const listEl = document.getElementById('sp-opp-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">No opportunities match current filters.</div>`;
+      } else {
+        if (!filtered.some(o => o.id === state.selectedOppId)) state.selectedOppId = filtered[0].id;
+        listEl.innerHTML = filtered.map(o => {
+          const acc = getAccount(o.accountId);
+          const isSel = o.id === state.selectedOppId;
+          const slaEscalated = o.slaHours >= 168 && o.stage !== 'Closed-Won';
+          const slaWarning = o.slaHours >= 48 && o.slaHours < 168 && o.stage !== 'Closed-Won';
+          return `
+            <div data-opp-id="${o.id}" class="opp-card cursor-pointer p-4 rounded-2xl border transition card-shadow ${isSel ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-900 border-slate-200 hover:border-amber-400'}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-semibold ${isSel ? 'text-amber-300' : 'text-amber-700'}">${acc.name} · ${acc.tier}</div>
+                  <h3 class="text-sm font-bold leading-snug mt-0.5">${o.title}</h3>
+                </div>
+                <div class="shrink-0 text-right">
+                  <div class="text-sm font-extrabold ${isSel ? 'text-emerald-400' : 'text-emerald-700'}">₹${o.dealValueLakhs}L</div>
+                  <div class="text-[10px] ${isSel ? 'text-slate-400' : 'text-slate-500'}">+₹${o.annuityLakhs}L/yr ARR</div>
+                </div>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${stageBadge(o.stage)}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${isSel ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-600'}">Opp Score: ${o.confidence}</span>
+                  ${o.overlapStatus === 'Conflict' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950">Co-Sell Pending</span>` : ''}
+                  ${slaEscalated ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white">Escalated · ${o.slaHours}h</span>` : ''}
+                  ${slaWarning ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Warning · ${o.slaHours}h</span>` : ''}
+                </div>
+                <span class="text-[11px] ${isSel ? 'text-slate-300' : 'text-slate-500'}">${o.owner.split(' (')[0]}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderDetailPane();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDetailPane() {
+      const opp = state.opportunities.find(o => o.id === state.selectedOppId) || state.opportunities[0];
+      const acc = getAccount(opp.accountId);
+      const pane = document.getElementById('sp-detail-pane');
+
+      const nextActions = [
+        { stage: 'Claimed', label: 'Claim Lead', icon: 'user-check' },
+        { stage: 'Pitched', label: 'Log Pitch Sent', icon: 'send' },
+        { stage: 'Proposal', label: 'Move to Proposal', icon: 'file-text' },
+        { stage: 'Closed-Won', label: 'Mark Closed-Won', icon: 'trophy' }
+      ];
+
+      pane.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 card-shadow overflow-hidden">
+          <div class="bg-slate-900 text-white p-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-amber-400">${acc.name}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">${acc.tier} · ${acc.city}</span>
+                  <span class="text-[11px] text-slate-400">GSTIN: ${acc.gstin} · PAN: <strong class="text-indigo-300">${acc.gstin.slice(2, 12)}</strong> (${acc.branchGstins.length} branch${acc.branchGstins.length > 1 ? 'es' : ''})</span>
+                </div>
+                <h3 class="text-lg font-bold mt-1">${opp.title}</h3>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-slate-400">Bundle + Recurring Annuity</div>
+                <div class="text-xl font-extrabold text-emerald-400">₹${opp.dealValueLakhs}L <span class="text-xs font-semibold text-amber-300">(+₹${opp.annuityLakhs}L/yr)</span></div>
+              </div>
+            </div>
+
+            <!-- Action Workflow Bar -->
+            <div class="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${nextActions.map(a => `
+                  <button data-set-stage="${a.stage}" data-opp="${opp.id}" class="stage-btn px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${opp.stage === a.stage ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-white'}">
+                    <i data-lucide="${a.icon}" class="w-3.5 h-3.5"></i>${a.label}
+                  </button>
+                `).join('')}
+                <button data-gen-pitch="${opp.id}" class="pitch-gen-btn px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Generate Pitch
+                </button>
+              </div>
+              <div class="text-[11px] text-slate-300">Owner: <strong>${opp.owner}</strong>${opp.coSellOwner ? ` + <strong class="text-amber-300">${opp.coSellOwner}</strong>` : ''}</div>
+            </div>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Explainability Card -->
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5"><i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i> Explainable AI Signal ("Why This Account, Why Now")</span>
+                <span class="text-xs font-extrabold text-amber-800">Opportunity Score: ${opp.confidence} / 100</span>
+              </div>
+              <p class="text-xs text-slate-800 leading-relaxed">${opp.whyText}</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3">
+                ${[
+                  ['Graph Gap (35%)', opp.factors.graphGap],
+                  ['Co-Sell Lift (30%)', opp.factors.coPurchaseLift],
+                  ['Biz Signal (20%)', opp.factors.signalWeight],
+                  ['Recency (15%)', opp.factors.recency]
+                ].map(([lbl, val]) => `
+                  <div class="bg-white p-2 rounded-lg border border-amber-200/80">
+                    <div class="flex justify-between text-[10px] font-semibold text-slate-600"><span>${lbl}</span><span class="text-slate-900 font-bold">${val}</span></div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden"><div class="h-full bg-indigo-600 rounded-full" style="width:${val}%"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Unified Account 360: Owned vs Missing Solution -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900 mb-2 flex items-center gap-1.5"><i data-lucide="package-check" class="w-4 h-4 text-emerald-600"></i> Currently Buys From CNL (₹${acc.annualSpendLakhs}L/yr)</div>
+                <ul class="space-y-1.5 text-slate-700">
+                  ${acc.ownedSkus.map(s => `<li class="flex items-start gap-1.5"><span class="text-emerald-600 font-bold">✓</span><span>${s}</span></li>`).join('')}
+                </ul>
+                <div class="mt-3 pt-2.5 border-t border-slate-200 text-[11px] text-slate-500"><strong>Last CRM Touch:</strong> ${acc.lastContact}</div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200">
+                <div class="font-bold text-indigo-950 mb-2 flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i> Recommended Integrated Solution Stack</div>
+                <ul class="space-y-1.5 text-indigo-950">
+                  ${acc.missingBundle.map(s => `<li class="flex items-start gap-1.5"><span class="text-amber-600 font-bold">+</span><span>${s}</span></li>`).join('')}
+                </ul>
+                <div class="mt-3 pt-2.5 border-t border-indigo-200 text-[11px] text-indigo-800"><strong>Divisions Unified:</strong> ${opp.divisions.join(' · ')}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- RENDER SALES HEAD VIEW ---
+    function renderSalesHeadView() {
+      const totalPipe = state.opportunities.reduce((s, o) => s + o.dealValueLakhs, 0);
+      const solPipe = state.opportunities.filter(o => o.type === 'Integrated Solution').reduce((s, o) => s + o.dealValueLakhs, 0);
+      const solPct = totalPipe ? Math.round((solPipe / totalPipe) * 100) : 0;
+      const totalArr = state.opportunities.reduce((s, o) => s + o.annuityLakhs, 0);
+      const wonVal = state.opportunities.filter(o => o.stage === 'Closed-Won').reduce((s, o) => s + o.dealValueLakhs, 0);
+
+      document.getElementById('sh-kpi-strip').innerHTML = [
+        { label: 'Active RevGraph Pipeline', val: `₹${(totalPipe / 100).toFixed(2)} Cr`, sub: `${state.opportunities.length} cross-division opps`, tone: 'text-slate-900', icon: 'indian-rupee' },
+        { label: 'Integrated Solution Share', val: `${solPct}%`, sub: `₹${solPipe}L in turnkey bundles`, tone: 'text-indigo-700', icon: 'layers' },
+        { label: 'Recurring Annuity Pipeline', val: `₹${totalArr.toFixed(1)}L / yr`, sub: 'AMC + VMS sticky revenue', tone: 'text-emerald-700', icon: 'repeat' },
+        { label: 'Closed-Won (This Demo)', val: `₹${wonVal}L`, sub: 'Updates live as reps close deals', tone: 'text-amber-600', icon: 'trophy' }
+      ].map(k => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 card-shadow">
+          <div class="flex items-center justify-between text-xs text-slate-500 font-medium"><span>${k.label}</span><i data-lucide="${k.icon}" class="w-4 h-4 text-slate-400"></i></div>
+          <div class="text-2xl font-extrabold mt-1 ${k.tone}">${k.val}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${k.sub}</div>
+        </div>
+      `).join('');
+
+      // Overlaps
+      const overlaps = state.opportunities.filter(o => o.overlapStatus === 'Conflict');
+      const resolvedOverlaps = state.opportunities.filter(o => o.overlapStatus === 'Resolved').length;
+      document.getElementById('overlap-count-pill').textContent = `${overlaps.length} pending · ${resolvedOverlaps} resolved`;
+      document.getElementById('sh-overlap-list').innerHTML = overlaps.length === 0
+        ? `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">All cross-division co-sell alignments approved (Default 70/30 split; Sales Head can override by deal type).</div>`
+        : overlaps.map(o => `
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs">
+                <div class="font-bold text-slate-900">${getAccount(o.accountId).name} — ₹${o.dealValueLakhs}L</div>
+                <div class="text-slate-600 mt-0.5">Co-sell alignment needed: <strong>${o.owner}</strong> &amp; <strong>${o.coSellOwner}</strong> · <span class="text-amber-800 font-semibold">Split confirmation pending</span></div>
+              </div>
+              <div class="flex items-center gap-2">
+                <select data-split-select="${o.id}" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-slate-800">
+                  <option value="70/30 Default">70/30 Default</option>
+                  <option value="100/100 Pilot Overlay">100/100 Pilot Overlay</option>
+                  <option value="60/40 Tech-Heavy">60/40 Tech-Heavy</option>
+                  <option value="50/50 Joint Close">50/50 Joint Close</option>
+                </select>
+                <button data-resolve-overlap="${o.id}" class="resolve-btn px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition">Approve Split</button>
+              </div>
+            </div>
+          `).join('');
+
+      // SLA Watchlist
+      const slas = state.opportunities.filter(o => o.slaHours >= 48 && o.stage !== 'Closed-Won');
+      const escCount = slas.filter(o => o.slaHours >= 168).length;
+      const warnCount = slas.filter(o => o.slaHours < 168).length;
+      document.getElementById('sla-count-pill').textContent = `${escCount} Escalated · ${warnCount} Warning`;
+      document.getElementById('sh-sla-list').innerHTML = slas.length === 0
+        ? `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">Zero SLA breaches — every active opportunity is within 48h action window.</div>`
+        : slas.map(o => {
+            const isEsc = o.slaHours >= 168;
+            return `
+            <div class="p-3.5 rounded-xl ${isEsc ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'} border flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs">
+                <div class="font-bold text-slate-900">${getAccount(o.accountId).name} <span class="${isEsc ? 'text-rose-700' : 'text-amber-700'}">(${o.slaHours}h untouched${isEsc ? ', escalated at 168h' : ' · 48h warning'})</span></div>
+                <div class="text-slate-600 mt-0.5">Owner: ${o.owner} · Stage: ${o.stage}</div>
+              </div>
+              <button data-reassign-sla="${o.id}" class="reassign-btn px-3 py-1.5 rounded-lg ${isEsc ? 'bg-rose-600 hover:bg-slate-900' : 'bg-amber-600 hover:bg-slate-900'} text-white text-xs font-bold transition">Reassign &amp; Reset SLA</button>
+            </div>
+          `;
+          }).join('');
+
+      // Finance Credit-Limit Review Gate (>=85% utilized)
+      const creditFlagged = state.accounts.filter(a => a.creditUtilization >= 85);
+      document.getElementById('credit-count-pill').textContent = `${creditFlagged.length} Flagged`;
+      document.getElementById('sh-credit-list').innerHTML = creditFlagged.length === 0
+        ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">All active accounts are below the 85% credit utilization threshold.</div>`
+        : creditFlagged.map(a => `
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <div class="font-bold text-slate-900">${a.name} · <span class="text-rose-700">${a.creditUtilization}% Credit Utilized</span> <span class="text-slate-500 font-normal">(PAN: ${a.gstin.slice(2, 12)} · ${a.branchGstins.length} branches)</span></div>
+                <div class="text-slate-600 mt-0.5">${a.signals[0]} — <strong>Rep outreach paused; routed to Finance limit review</strong>.</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-200 text-amber-900 font-bold text-[11px]">Finance Review</span>
+            </div>
+          `).join('');
+
+      renderMixChart(totalPipe, solPipe, totalArr);
+      renderAuditLog();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderMixChart(totalPipe, solPipe, totalArr) {
+      const ctx = document.getElementById('revenueMixChart');
+      if (!ctx) return;
+      if (mixChart) mixChart.destroy();
+      const singleSku = Math.max(20, totalPipe - solPipe);
+      mixChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Q1 Baseline (Siloed)', 'Q2 RevGraph Pilot', 'Q3 Scaled Mesh (Live State)'],
+          datasets: [
+            { label: 'Single-SKU Distribution (₹L)', data: [120, 105, Math.round(singleSku + 45)], backgroundColor: '#94A3B8', borderRadius: 6 },
+            { label: 'Integrated Solutions (₹L)', data: [18, 62, Math.round(solPipe)], backgroundColor: '#4F46E5', borderRadius: 6 },
+            { label: 'Recurring Annuity ARR (₹L)', data: [4, 18, Math.round(totalArr)], backgroundColor: '#10B981', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true } }
+        }
+      });
+    }
+
+    // --- UPGRADE 3: Interactive SVG Node-Link Knowledge Graph ---
+    function renderSVGGraph(acc) {
+      const container = document.getElementById('graph-svg-container');
+      const tooltipBar = document.getElementById('graph-tooltip-bar');
+      tooltipBar.classList.add('hidden');
+
+      const ownedCount = acc.ownedSkus.length;
+      const missingCount = acc.missingBundle.length;
+      const maxNodes = Math.max(ownedCount, missingCount);
+      const h = Math.max(330, maxNodes * 72 + 65);
+      const w = 920;
+      const accX = 115, accY = h / 2;
+      const ownedX = 410;
+      const missingX = 760;
+
+      let svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" class="w-full" style="max-height:${h}px;">`;
+
+      // Defs for glow filters and arrow markers
+      svgContent += `<defs>
+        <filter id="glow-emerald"><feGaussianBlur stdDeviation="3" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="glow-amber"><feGaussianBlur stdDeviation="3" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <marker id="arrow-emerald" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#10B981"/></marker>
+        <marker id="arrow-amber" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#F59E0B"/></marker>
+      </defs>`;
+
+      // Account node (left)
+      svgContent += `<g class="svg-graph-node" data-node-type="account" data-node-id="${acc.id}">
+        <rect x="${accX - 95}" y="${accY - 42}" width="190" height="84" rx="12" fill="#1E293B" stroke="#4F46E5" stroke-width="2"/>
+        <text x="${accX}" y="${accY - 16}" text-anchor="middle" fill="#818CF8" font-size="10" font-weight="700" letter-spacing="1">ACCOUNT</text>
+        <text x="${accX}" y="${accY + 4}" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">${acc.name.length > 23 ? acc.name.slice(0, 23) + '…' : acc.name}</text>
+        <text x="${accX}" y="${accY + 23}" text-anchor="middle" fill="#94A3B8" font-size="10">₹${acc.annualSpendLakhs}L/yr</text>
+      </g>`;
+
+      // Edge labels for co-purchase lift
+      const liftLabels = ['74% Co-Sell Lift', 'STQC Bundle Link', '38% YoY Attach', 'AMC Annuity Path', 'Cross-Division BOM'];
+
+      // Owned SKU nodes (middle, emerald)
+      acc.ownedSkus.forEach((sku, i) => {
+        const ny = (h / (ownedCount + 1)) * (i + 1);
+        const label = sku.replace(/\s*\(\d+ units\)/, '');
+        const cp1x = accX + 95, cp1y = accY, cp2x = ownedX - 110, cp2y = ny;
+        svgContent += `<path d="M${accX + 95},${accY} C${cp1x + 40},${cp1y} ${cp2x - 20},${cp2y} ${ownedX - 105},${ny}" fill="none" stroke="#10B981" stroke-width="2" filter="url(#glow-emerald)" marker-end="url(#arrow-emerald)" opacity="0.75"/>`;
+        svgContent += `<text x="${(accX + 95 + ownedX - 105) / 2}" y="${(accY + ny) / 2 - 7}" text-anchor="middle" fill="#6EE7B7" font-size="9.5" font-weight="600">${liftLabels[i % liftLabels.length]}</text>`;
+        svgContent += `<g class="svg-graph-node" data-node-type="owned" data-node-idx="${i}">
+          <rect x="${ownedX - 105}" y="${ny - 22}" width="210" height="44" rx="10" fill="#064E3B" stroke="#10B981" stroke-width="1.5"/>
+          <circle cx="${ownedX - 88}" cy="${ny}" r="4" fill="#10B981"/>
+          <text x="${ownedX - 76}" y="${ny + 4}" fill="#A7F3D0" font-size="11.5" font-weight="600">${label}</text>
+        </g>`;
+      });
+
+      // Missing bundle nodes (right, amber) with dashed edges from owned
+      acc.missingBundle.forEach((item, i) => {
+        const ny = (h / (missingCount + 1)) * (i + 1);
+        const srcY = ownedCount > 0 ? (h / (ownedCount + 1)) * (Math.min(i, ownedCount - 1) + 1) : accY;
+        const srcX = ownedCount > 0 ? ownedX + 105 : accX + 95;
+        svgContent += `<path d="M${srcX},${srcY} C${srcX + 45},${srcY} ${missingX - 165},${ny} ${missingX - 125},${ny}" fill="none" stroke="#F59E0B" stroke-width="1.75" stroke-dasharray="6,4" marker-end="url(#arrow-amber)" opacity="0.7"/>`;
+        svgContent += `<g class="svg-graph-node" data-node-type="missing" data-node-idx="${i}">
+          <rect x="${missingX - 125}" y="${ny - 22}" width="250" height="44" rx="10" fill="#451A03" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <circle cx="${missingX - 108}" cy="${ny}" r="4" fill="#F59E0B"/>
+          <text x="${missingX - 96}" y="${ny + 4}" fill="#FDE68A" font-size="11.5" font-weight="600">${item}</text>
+        </g>`;
+      });
+
+      // Legend bar
+      svgContent += `<g transform="translate(20, ${h - 25})">
+        <circle cx="0" cy="0" r="4" fill="#10B981"/><text x="8" y="4" fill="#94A3B8" font-size="9">Owned (ERP Verified)</text>
+        <circle cx="140" cy="0" r="4" fill="#F59E0B"/><text x="148" y="4" fill="#94A3B8" font-size="9">Gap (AI Detected)</text>
+        <line x1="280" y1="-2" x2="310" y2="-2" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4,3"/><text x="315" y="4" fill="#94A3B8" font-size="9">Solution Link</text>
+      </g>`;
+
+      svgContent += `</svg>`;
+      container.innerHTML = svgContent;
+
+      // Click handler for nodes
+      container.querySelectorAll('.svg-graph-node').forEach(node => {
+        node.addEventListener('click', () => {
+          const type = node.dataset.nodeType;
+          const idx = parseInt(node.dataset.nodeIdx);
+          let detail = '';
+          if (type === 'account') {
+            detail = `<strong class="text-indigo-700">${acc.name}</strong> (${acc.tier}, ${acc.city}) — GSTIN: ${acc.gstin} — Annual Spend: ₹${acc.annualSpendLakhs}L/yr across ${acc.ownedDivisions.join(', ')}. Active signals: ${acc.signals.join('; ')}`;
+          } else if (type === 'owned') {
+            detail = `<strong class="text-emerald-700">Owned SKU:</strong> ${acc.ownedSkus[idx]} — Verified via ERP ${acc.ownedDivisions[0]} division invoices. This node anchors cross-division solution matching.`;
+          } else if (type === 'missing') {
+            const opp = state.opportunities.find(o => o.accountId === acc.id);
+            const lift = opp ? opp.factors.coPurchaseLift : 85;
+            detail = `<strong class="text-amber-700">Solution Gap:</strong> ${acc.missingBundle[idx]} — Detected by co-purchase analysis (${lift}% of similar accounts attach this). ${acc.signals[0] ? 'Trigger: ' + acc.signals[0] : ''}`;
+          }
+          tooltipBar.innerHTML = `<div class="flex items-start gap-2"><i data-lucide="info" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i><div>${detail}</div></div>`;
+          tooltipBar.classList.remove('hidden');
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+    }
+
+    // --- RENDER KNOWLEDGE GRAPH & ENGINE VIEW ---
+    function renderEngineView() {
+      const selGraph = document.getElementById('graph-account-select');
+      const selSim = document.getElementById('sim-account');
+      if (selGraph.options.length === 0) {
+        state.accounts.forEach(a => {
+          selGraph.add(new Option(`${a.name} (${a.tier})`, a.id));
+          selSim.add(new Option(`${a.name} (${a.city})`, a.id));
+        });
+      }
+      selGraph.value = state.graphAccountId;
+
+      const acc = getAccount(state.graphAccountId);
+      renderSVGGraph(acc);
+      updateSimScorePill();
+    }
+
+    function updateSimScorePill(afterScore = null) {
+      const pill = document.getElementById('sim-score-pill');
+      const accId = document.getElementById('sim-account').value || 'ACC-05';
+      const opp = state.opportunities.find(o => o.accountId === accId);
+      const base = opp ? opp.confidence : 75;
+      if (afterScore !== null) {
+        pill.textContent = `Score: ${base} → ${afterScore} (+${afterScore - base})`;
+        pill.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold';
+      } else {
+        pill.textContent = `Current Score: ${base}`;
+        pill.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold';
+      }
+    }
+
+    // --- UPGRADE 3: Download Synthetic Schema (JSON) ---
+    function downloadSchema() {
+      const schema = {
+        _meta: {
+          name: 'RevGraph Unified Account 360 Data Model',
+          version: '1.0.0-synthetic',
+          disclaimer: 'Synthetic CNL Dataset / Illustrative Model — permitted by PS 1 rules. All accounts and values are illustrative.',
+          generated: new Date().toISOString(),
+          hackathon: 'Creative Newtech Limited × E-Cell IIT Bombay Hackathon — Problem Statement 1'
+        },
+        scoringFormula: 'Score = 0.35·GraphGap + 0.30·CoPurchaseLift + 0.20·BizSignal + 0.15·Recency',
+        dataCleaning: {
+          entityUnification: 'GSTIN-based primary key with fuzzy branch name roll-up across 4 CNL ERP divisions',
+          duplicateFiltering: 'Amended/duplicate invoices deduplicated before graph ingestion',
+          creditLimitFilter: 'Accounts with >85% credit utilization excluded from routing',
+          quoteRejectionFilter: 'Accounts with 2+ consecutive quote rejections flagged for manual review'
+        },
+        accounts: state.accounts.map(a => ({
+          accountId: a.id,
+          name: a.name,
+          tier: a.tier,
+          city: a.city,
+          gstin: a.gstin,
+          annualSpendLakhs: a.annualSpendLakhs,
+          ownedDivisions: a.ownedDivisions,
+          ownedSkus: a.ownedSkus,
+          missingBundle: a.missingBundle,
+          businessSignals: a.signals,
+          lastCrmTouch: a.lastContact
+        })),
+        opportunities: state.opportunities.map(o => ({
+          opportunityId: o.id,
+          accountId: o.accountId,
+          title: o.title,
+          type: o.type,
+          divisions: o.divisions,
+          primaryOwner: o.owner,
+          coSellOwner: o.coSellOwner,
+          overlapStatus: o.overlapStatus,
+          slaHours: o.slaHours,
+          stage: o.stage,
+          dealValueLakhs: o.dealValueLakhs,
+          annuityLakhs: o.annuityLakhs,
+          aiConfidence: o.confidence,
+          scoringFactors: o.factors,
+          explanation: o.whyText
+        })),
+        graphEdges: state.accounts.flatMap(a => [
+          ...a.ownedSkus.map((sku, i) => ({ from: a.id, to: `${a.id}-owned-${i}`, type: 'OWNS', label: sku, edgeStyle: 'solid', color: 'emerald' })),
+          ...a.missingBundle.map((item, i) => ({ from: a.id, to: `${a.id}-gap-${i}`, type: 'MISSING_SOLUTION', label: item, edgeStyle: 'dashed', color: 'amber' }))
+        ])
+      };
+      const blob = new Blob([JSON.stringify(schema, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'revgraph_account360_schema.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      addAuditEntry('Download Schema', 'Exported Account 360 JSON Schema', 'Judge / Demo');
+      showToast('Account 360 Schema downloaded!', 'slate');
+    }
+
+    // --- RENDER PILOT VIEW ---
+    function renderPilotView() {
+      const { accounts, lift, bundle, annuity } = state.pilot;
+      document.getElementById('val-accounts').textContent = accounts;
+      document.getElementById('val-lift').textContent = `${lift}%`;
+      document.getElementById('val-bundle').textContent = `₹${bundle}L`;
+      document.getElementById('val-annuity').textContent = `${annuity}%`;
+
+      const deals = Math.round(accounts * (lift / 100));
+      const revCr = (deals * bundle) / 100;
+      const arrCr = revCr * (annuity / 100);
+
+      document.getElementById('out-deals').textContent = deals;
+      document.getElementById('out-rev').textContent = `₹${revCr.toFixed(2)} Cr`;
+      document.getElementById('out-arr').textContent = `₹${arrCr.toFixed(2)} Cr/yr`;
+
+      const gate = document.getElementById('pilot-gate-badge');
+      if (lift >= 10 && arrCr >= 1.0) {
+        gate.textContent = 'GO — SCALE PAN-INDIA';
+        gate.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else if (lift >= 5) {
+        gate.textContent = 'ITERATE — TUNE SCORING';
+        gate.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+      } else {
+        gate.textContent = 'HOLD / STOP GATE';
+        gate.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+      }
+    }
+
+    // --- TAB SWITCHING & EVENTS ---
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['salesperson', 'saleshead', 'engine', 'pilot'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 ${active ? 'tab-active' : 'tab-inactive'}`;
+      });
+      if (tab === 'salesperson') renderSalespersonView();
+      if (tab === 'saleshead') renderSalesHeadView();
+      if (tab === 'engine') renderEngineView();
+      if (tab === 'pilot') renderPilotView();
+      updateAlertBadge();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('main-nav').addEventListener('click', e => {
+      const btn = e.target.closest('.nav-btn');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    document.getElementById('sp-search').addEventListener('input', e => { state.filters.search = e.target.value; renderSalespersonView(); });
+    document.getElementById('sp-division').addEventListener('change', e => { state.filters.division = e.target.value; renderSalespersonView(); });
+    document.getElementById('sp-stage').addEventListener('change', e => { state.filters.stage = e.target.value; renderSalespersonView(); });
+
+    document.getElementById('sp-opp-list').addEventListener('click', e => {
+      const card = e.target.closest('.opp-card');
+      if (card) { state.selectedOppId = card.dataset.oppId; renderSalespersonView(); }
+    });
+
+    // Stage buttons + Pitch button in detail pane
+    document.getElementById('sp-detail-pane').addEventListener('click', e => {
+      // Generate Pitch button
+      const pitchBtn = e.target.closest('.pitch-gen-btn');
+      if (pitchBtn) {
+        openPitchModal(pitchBtn.dataset.genPitch);
+        return;
+      }
+      // Stage buttons
+      const btn = e.target.closest('.stage-btn');
+      if (!btn) return;
+      const opp = state.opportunities.find(o => o.id === btn.dataset.opp);
+      if (opp) {
+        const prevStage = opp.stage;
+        opp.stage = btn.dataset.setStage;
+        opp.slaHours = 1;
+        const acc = getAccount(opp.accountId);
+        const actionName = opp.stage === 'Claimed' ? 'Claim Lead' : 'Move Stage';
+        addAuditEntry(actionName, `${acc.name}: ${prevStage} → ${opp.stage} (₹${opp.dealValueLakhs}L)`, opp.owner.split(' (')[0]);
+        renderSalespersonView();
+        updateAlertBadge();
+        showToast(`${acc.name} moved to ${opp.stage} (SLA clock reset)`, 'emerald');
+      }
+    });
+
+    document.getElementById('sh-overlap-list').addEventListener('click', e => {
+      const btn = e.target.closest('.resolve-btn');
+      if (!btn) return;
+      const oppId = btn.dataset.resolveOverlap;
+      const opp = state.opportunities.find(o => o.id === oppId);
+      if (opp) {
+        const sel = document.querySelector(`[data-split-select="${oppId}"]`);
+        const splitChoice = sel ? sel.value : '70/30 Default';
+        opp.overlapStatus = 'Resolved';
+        const acc = getAccount(opp.accountId);
+        addAuditEntry('Approve 70/30 Co-Sell Split', `${acc.name} [${splitChoice}]: ${opp.owner} + ${opp.coSellOwner}`, 'Sales Head');
+        renderSalesHeadView();
+        updateAlertBadge();
+        showToast(`Approved ${splitChoice} Co-Sell Split for ${acc.name}`, 'emerald');
+      }
+    });
+
+    document.getElementById('sh-sla-list').addEventListener('click', e => {
+      const btn = e.target.closest('.reassign-btn');
+      if (!btn) return;
+      const opp = state.opportunities.find(o => o.id === btn.dataset.reassignSla);
+      if (opp) {
+        const acc = getAccount(opp.accountId);
+        const prevOwner = opp.owner;
+        opp.slaHours = 0;
+        opp.owner = 'Siddharth Rao (Backup Pod)';
+        opp.stage = 'Claimed';
+        addAuditEntry('Reassign SLA', `${acc.name}: ${prevOwner} → Siddharth Rao (Backup Pod)`, 'Sales Head');
+        renderSalesHeadView();
+        updateAlertBadge();
+        showToast(`Reassigned ${acc.name} to Backup Pod — SLA cleared`, 'amber');
+      }
+    });
+
+    document.getElementById('graph-account-select').addEventListener('change', e => {
+      state.graphAccountId = e.target.value;
+      renderEngineView();
+    });
+
+    document.getElementById('sim-account').addEventListener('change', () => updateSimScorePill());
+
+    document.getElementById('btn-inject-signal').addEventListener('click', () => {
+      const accId = document.getElementById('sim-account').value;
+      const sig = document.getElementById('sim-signal').value;
+      const acc = getAccount(accId);
+      const templates = {
+        stqc: { title: 'STQC Compliance Retrofit + VMS Annuity Bundle', deal: 31, arr: 6.8, div: ['Surveillance (STQC)', 'Honeywell Branded', 'Annuity & AMC'], factors: { graphGap: 92, coPurchaseLift: 88, signalWeight: 95, recency: 90 }, why: 'Live signal: Account won STQC-mandated CCTV tender. RevGraph matched missing Honeywell PoE cabling + 3-yr VMS annuity.' },
+        honeywell: { title: 'Honeywell Cabling + Wozoyo Accessory Attach', deal: 19, arr: 3.9, div: ['Honeywell Branded', 'Annuity & AMC'], factors: { graphGap: 86, coPurchaseLift: 85, signalWeight: 88, recency: 84 }, why: 'Live signal: 250+ Honeywell essentials ordered with 0% cabling/Wozoyo attach. Routed for high-margin branded expansion.' },
+        amc: { title: '3-Yr Multi-Division Proactive AMC Renewal', deal: 14, arr: 4.8, div: ['Annuity & AMC', 'Enterprise IT & Systems'], factors: { graphGap: 84, coPurchaseLift: 82, signalWeight: 92, recency: 88 }, why: 'Live signal: Hardware warranty expires in 45 days. Automated renewal pitch locks in sticky multi-year annuity.' },
+        workstation: { title: 'CyberPowerPC + Structured Networking Turnkey Pack', deal: 26, arr: 5.2, div: ['Enterprise IT & Systems', 'Honeywell Branded'], factors: { graphGap: 88, coPurchaseLift: 86, signalWeight: 90, recency: 85 }, why: 'Live signal: Workstation bulk order detected without power/networking bundle. Routed to Enterprise + Honeywell co-sell pod.' }
+      };
+      const t = templates[sig];
+      const newId = `OPP-${101 + state.opportunities.length}`;
+      const newScore = computeScore(t.factors);
+      updateSimScorePill(newScore);
+      state.opportunities.unshift({
+        id: newId, accountId: accId, title: t.title, type: 'Integrated Solution',
+        divisions: t.div, owner: 'Rohan Mehta (Auto-Routed)', coSellOwner: 'Priya Nair (Co-Sell)',
+        overlapStatus: 'Conflict', slaHours: 0, stage: 'Detected',
+        dealValueLakhs: t.deal, annuityLakhs: t.arr, confidence: newScore,
+        factors: t.factors,
+        whyText: t.why
+      });
+      state.selectedOppId = newId;
+      addAuditEntry('Inject Live Signal', `${acc.name}: ${t.title} (Score ${newScore}, ₹${t.deal}L + ₹${t.arr}L/yr ARR)`, 'Signal Simulator');
+      updateAlertBadge();
+      document.getElementById('btn-view-routed-lead').classList.remove('hidden');
+      showToast(`New ₹${t.deal}L opportunity (Score ${newScore}) detected for ${acc.name}!`, 'emerald');
+    });
+
+    document.getElementById('btn-view-routed-lead').addEventListener('click', () => {
+      switchTab('salesperson');
+    });
+
+    // Download Schema button
+    document.getElementById('btn-download-schema').addEventListener('click', downloadSchema);
+
+    // Collapsible Assumptions
+    document.getElementById('btn-toggle-assumptions').addEventListener('click', () => {
+      const body = document.getElementById('assumptions-body');
+      const chevron = document.getElementById('assumptions-chevron');
+      body.classList.toggle('open');
+      chevron.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
+    });
+
+    // Clear Audit Log
+    document.getElementById('btn-clear-audit').addEventListener('click', () => {
+      state.auditLog = [];
+      renderAuditLog();
+    });
+
+    ['accounts', 'lift', 'bundle', 'annuity'].forEach(key => {
+      document.getElementById(`sl-${key}`).addEventListener('input', e => {
+        state.pilot[key] = Number(e.target.value);
+        renderPilotView();
+      });
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('salesperson');
+    });
+  </script>
+</body>
+</html>
