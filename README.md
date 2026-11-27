@@ -33,13 +33,13 @@ Creative Newtech Limited (CNL) serves sub-distributors, resellers, system integr
 
 - **Explainable Scoring Formula (CPU-only, zero GPU):**
   $$\text{Score} = 0.35 \cdot \text{GraphGap} + 0.30 \cdot \text{CoPurchaseLift} + 0.20 \cdot \text{BizSignal} + 0.15 \cdot \text{Recency}$$
-- **GSTIN / PAN Account 360 Unification:** Invoices across CNL's divisions are unified on the 15-character **GSTIN** and rolled up to parent corporate entities using the embedded **10-character PAN** (positions 3–12), with fuzzy branch matching, duplicate-order deduplication, and credit-utilization (`<85%`) guardrails before routing.
+- **GSTIN / PAN Account 360 Unification:** Invoices across CNL's divisions are unified on the 15-character **GSTIN** and rolled up to parent corporate entities using the embedded **10-character PAN** (positions 3–12), with fuzzy branch matching, duplicate-order deduplication, and credit-utilization guardrails (`<85%` routable; `≥85%` or overdue paused for Finance credit-limit review).
 
 ---
 
 ## Synthetic CNL Dataset Disclaimer
 
-All accounts, GSTINs, ERP purchase histories, opportunity values, and scoring factors in this prototype are **synthetic and illustrative**, created per Problem Statement 1 rules to demonstrate end-to-end pipeline integrity and workflow design.
+All accounts, GSTINs, ERP purchase histories, opportunity values, and scoring factors in this prototype are **synthetic and illustrative**, created per Problem Statement 1 rules to demonstrate end-to-end pipeline integrity and workflow design. All state runs client-side in memory (no backend/ERP connector); click **`Reset`** in the header anytime to restore the baseline.
 
 ---
 

@@ -62,6 +62,9 @@
         <button data-tab="pilot" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 tab-inactive">
           <i data-lucide="target" class="w-4 h-4"></i><span>6-Month Pilot & ROI</span>
         </button>
+        <button id="btn-reset-demo" title="Reset prototype to initial state" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>Reset</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -613,6 +616,14 @@
       return Math.round(0.35 * f.graphGap + 0.30 * f.coPurchaseLift + 0.20 * f.signalWeight + 0.15 * f.recency);
     }
     state.opportunities.forEach(o => { o.confidence = computeScore(o.factors); });
+    const INITIAL_OPPORTUNITIES = JSON.parse(JSON.stringify(state.opportunities));
+
+    const SIGNAL_TEMPLATES = {
+      stqc: { title: 'STQC Compliance Retrofit + VMS Annuity Bundle', deal: 31, arr: 6.8, div: ['Surveillance (STQC)', 'Honeywell Branded', 'Annuity & AMC'], factors: { graphGap: 92, coPurchaseLift: 88, signalWeight: 95, recency: 90 }, why: 'Live signal: Account won STQC-mandated CCTV tender. RevGraph matched missing Honeywell PoE cabling + 3-yr VMS annuity.' },
+      honeywell: { title: 'Honeywell Cabling + Wozoyo Accessory Attach', deal: 19, arr: 3.9, div: ['Honeywell Branded', 'Annuity & AMC'], factors: { graphGap: 86, coPurchaseLift: 85, signalWeight: 88, recency: 84 }, why: 'Live signal: 250+ Honeywell essentials ordered with 0% cabling/Wozoyo attach. Routed for high-margin branded expansion.' },
+      amc: { title: '3-Yr Multi-Division Proactive AMC Renewal', deal: 14, arr: 4.8, div: ['Annuity & AMC', 'Enterprise IT & Systems'], factors: { graphGap: 84, coPurchaseLift: 82, signalWeight: 92, recency: 88 }, why: 'Live signal: Hardware warranty expires in 45 days. Automated renewal pitch locks in sticky multi-year annuity.' },
+      workstation: { title: 'CyberPowerPC + Structured Networking Turnkey Pack', deal: 26, arr: 5.2, div: ['Enterprise IT & Systems', 'Honeywell Branded'], factors: { graphGap: 88, coPurchaseLift: 86, signalWeight: 90, recency: 85 }, why: 'Live signal: Workstation bulk order detected without power/networking bundle. Routed to Enterprise + Honeywell co-sell pod.' }
+    };
 
     // --- UPGRADE 2: Audit Log ---
     function addAuditEntry(action, detail, actor) {
@@ -823,10 +834,9 @@ ${repName} | Creative Newtech Limited
     }
 
     document.getElementById('btn-mark-pitched').addEventListener('click', () => {
-      const titleEl = document.getElementById('pitch-modal-title');
-      const accName = titleEl.textContent.split(' — ')[0];
-      const opp = state.opportunities.find(o => getAccount(o.accountId).name === accName);
+      const opp = state.opportunities.find(o => o.id === activePitchOppId);
       if (opp) {
+        const accName = getAccount(opp.accountId).name;
         opp.stage = 'Pitched';
         opp.slaHours = 1;
         addAuditEntry('Mark as Pitched', `${accName} → Pitched`, opp.owner.split(' (')[0]);
@@ -1126,8 +1136,14 @@ ${repName} | Creative Newtech Limited
         <text x="${accX}" y="${accY + 23}" text-anchor="middle" fill="#94A3B8" font-size="10">₹${acc.annualSpendLakhs}L/yr</text>
       </g>`;
 
-      // Edge labels for co-purchase lift
-      const liftLabels = ['74% Co-Sell Lift', 'STQC Bundle Link', '38% YoY Attach', 'AMC Annuity Path', 'Cross-Division BOM'];
+      // Account-aware edge labels derived from divisions & opportunity lift
+      const accOpp = state.opportunities.find(o => o.accountId === acc.id);
+      const liftPct = accOpp ? accOpp.factors.coPurchaseLift : 85;
+      const primaryDiv = acc.ownedDivisions[0] || 'Enterprise';
+      const divLinkLabel = acc.ownedDivisions.includes('Surveillance (STQC)')
+        ? 'STQC Bundle Link'
+        : `${primaryDiv.split(' ')[0]} BOM Link`;
+      const liftLabels = [`${liftPct}% Co-Sell Score`, divLinkLabel, 'AMC Annuity Path'];
 
       // Owned SKU nodes (middle, emerald)
       acc.ownedSkus.forEach((sku, i) => {
@@ -1208,13 +1224,16 @@ ${repName} | Creative Newtech Limited
     function updateSimScorePill(afterScore = null) {
       const pill = document.getElementById('sim-score-pill');
       const accId = document.getElementById('sim-account').value || 'ACC-05';
+      const sig = document.getElementById('sim-signal').value || 'stqc';
       const opp = state.opportunities.find(o => o.accountId === accId);
       const base = opp ? opp.confidence : 75;
+      const projected = computeScore(SIGNAL_TEMPLATES[sig].factors);
+      const delta = projected - base;
       if (afterScore !== null) {
-        pill.textContent = `Score: ${base} → ${afterScore} (+${afterScore - base})`;
+        pill.textContent = `Score: ${base} → ${afterScore} (${afterScore >= base ? '+' : ''}${afterScore - base})`;
         pill.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold';
       } else {
-        pill.textContent = `Current Score: ${base}`;
+        pill.textContent = `Current: ${base} → Projected: ${projected} (${delta >= 0 ? '+' : ''}${delta})`;
         pill.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold';
       }
     }
@@ -1233,7 +1252,7 @@ ${repName} | Creative Newtech Limited
         dataCleaning: {
           entityUnification: 'GSTIN-based primary key with fuzzy branch name roll-up across 4 CNL ERP divisions',
           duplicateFiltering: 'Amended/duplicate invoices deduplicated before graph ingestion',
-          creditLimitFilter: 'Accounts with >85% credit utilization excluded from routing',
+          creditLimitFilter: 'Accounts with >=85% credit utilization or overdue paused from rep outreach and routed to Finance credit-limit review',
           quoteRejectionFilter: 'Accounts with 2+ consecutive quote rejections flagged for manual review'
         },
         accounts: state.accounts.map(a => ({
@@ -1408,18 +1427,13 @@ ${repName} | Creative Newtech Limited
     });
 
     document.getElementById('sim-account').addEventListener('change', () => updateSimScorePill());
+    document.getElementById('sim-signal').addEventListener('change', () => updateSimScorePill());
 
     document.getElementById('btn-inject-signal').addEventListener('click', () => {
       const accId = document.getElementById('sim-account').value;
       const sig = document.getElementById('sim-signal').value;
       const acc = getAccount(accId);
-      const templates = {
-        stqc: { title: 'STQC Compliance Retrofit + VMS Annuity Bundle', deal: 31, arr: 6.8, div: ['Surveillance (STQC)', 'Honeywell Branded', 'Annuity & AMC'], factors: { graphGap: 92, coPurchaseLift: 88, signalWeight: 95, recency: 90 }, why: 'Live signal: Account won STQC-mandated CCTV tender. RevGraph matched missing Honeywell PoE cabling + 3-yr VMS annuity.' },
-        honeywell: { title: 'Honeywell Cabling + Wozoyo Accessory Attach', deal: 19, arr: 3.9, div: ['Honeywell Branded', 'Annuity & AMC'], factors: { graphGap: 86, coPurchaseLift: 85, signalWeight: 88, recency: 84 }, why: 'Live signal: 250+ Honeywell essentials ordered with 0% cabling/Wozoyo attach. Routed for high-margin branded expansion.' },
-        amc: { title: '3-Yr Multi-Division Proactive AMC Renewal', deal: 14, arr: 4.8, div: ['Annuity & AMC', 'Enterprise IT & Systems'], factors: { graphGap: 84, coPurchaseLift: 82, signalWeight: 92, recency: 88 }, why: 'Live signal: Hardware warranty expires in 45 days. Automated renewal pitch locks in sticky multi-year annuity.' },
-        workstation: { title: 'CyberPowerPC + Structured Networking Turnkey Pack', deal: 26, arr: 5.2, div: ['Enterprise IT & Systems', 'Honeywell Branded'], factors: { graphGap: 88, coPurchaseLift: 86, signalWeight: 90, recency: 85 }, why: 'Live signal: Workstation bulk order detected without power/networking bundle. Routed to Enterprise + Honeywell co-sell pod.' }
-      };
-      const t = templates[sig];
+      const t = SIGNAL_TEMPLATES[sig];
       const newId = `OPP-${101 + state.opportunities.length}`;
       const newScore = computeScore(t.factors);
       updateSimScorePill(newScore);
@@ -1440,6 +1454,24 @@ ${repName} | Creative Newtech Limited
 
     document.getElementById('btn-view-routed-lead').addEventListener('click', () => {
       switchTab('salesperson');
+    });
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      state.opportunities = JSON.parse(JSON.stringify(INITIAL_OPPORTUNITIES));
+      state.auditLog = [];
+      state.selectedOppId = 'OPP-101';
+      state.graphAccountId = 'ACC-01';
+      state.filters = { search: '', division: 'ALL', stage: 'ALL' };
+      state.pilot = { accounts: 250, lift: 14, bundle: 18, annuity: 22 };
+      document.getElementById('sp-search').value = '';
+      document.getElementById('sp-division').value = 'ALL';
+      document.getElementById('sp-stage').value = 'ALL';
+      ['accounts', 'lift', 'bundle', 'annuity'].forEach(k => {
+        document.getElementById(`sl-${k}`).value = state.pilot[k];
+      });
+      document.getElementById('btn-view-routed-lead').classList.add('hidden');
+      switchTab(state.activeTab);
+      showToast('Demo state reset to initial baseline', 'slate');
     });
 
     // Download Schema button
